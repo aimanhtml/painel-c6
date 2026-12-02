@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<title>Checagem_Atuacao_C6_x_VisaoCliente</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--y:#FFC20E;--y2:#ffd54a;--bg:#0b0b0b;--card:#151515;--card2:#1c1c1c;--tx:#f2f2f2;--mut:#9a9a9a;--ln:#2a2a2a;
+        --ok:#3ddc84;--okbg:rgba(61,220,132,.12);--no:#ff6b6b;--nobg:rgba(255,107,107,.13);--wa:#FFC20E;--wabg:rgba(255,194,14,.14);--gr:#b0b0b0;--grbg:rgba(255,255,255,.08)}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Bahnschrift,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--tx);font-size:12.5px}
+  .hdr{margin:18px 22px 0;background:linear-gradient(100deg,#0a0a0a 0%,#141414 60%,#1a1a1a 100%);border-radius:22px;position:relative;overflow:hidden;
+       display:flex;align-items:center;gap:28px;padding:22px 30px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  .hdr::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--y)}
+  .hdr .arc{position:absolute;right:120px;top:-60px;width:330px;height:330px;border-radius:50%;border:34px solid rgba(255,194,14,.10);pointer-events:none}
+  .hdr .arc2{position:absolute;right:40px;top:-10px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,194,14,.10),transparent 65%);pointer-events:none}
+  .logo{width:240px;height:84px;border-radius:12px;background:radial-gradient(circle at 30% 30%,#2b2b2b,#111 70%);border:1px solid #2c2c2c;
+        display:flex;align-items:center;justify-content:center;gap:2px;flex:none;position:relative;z-index:1}
+  .logo b{font-family:"Arial Black",Arial,sans-serif;font-weight:900;font-size:36px;letter-spacing:-1px;color:#fff}
+  .logo span{font-family:"Segoe UI Light","Segoe UI",Arial,sans-serif;font-weight:300;font-size:34px;color:#fff;letter-spacing:1px}
+  .vsep{width:1px;align-self:stretch;background:#2e2e2e;flex:none;position:relative;z-index:1}
+  .ttl{position:relative;z-index:1}
+  .ttl h1{margin:0;font-family:Bahnschrift,"Arial Narrow",Arial,sans-serif;font-stretch:condensed;font-weight:700;font-size:34px;color:#fff;letter-spacing:.2px}
+  .ttl .bar{width:108px;height:6px;border-radius:4px;background:var(--y);margin-top:12px}
+  .st{margin-left:auto;text-align:right;color:#bdbdbd;font-size:15px;line-height:1.6;position:relative;z-index:1}
+  .st b{color:#fff}
+  .st .on{display:inline-flex;align-items:center;gap:7px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--y);box-shadow:0 0 0 0 rgba(255,194,14,.7);animation:p 2s infinite}
+  .dot.err{background:var(--no);animation:none}
+  @keyframes p{0%{box-shadow:0 0 0 0 rgba(255,194,14,.6)}70%{box-shadow:0 0 0 8px rgba(255,194,14,0)}100%{box-shadow:0 0 0 0 rgba(255,194,14,0)}}
+  .ai{width:84px;height:84px;border-radius:16px;flex:none;position:relative;z-index:1;
+      background:linear-gradient(135deg,#7dd3fc 0%,#a5f3c4 30%,#fde68a 55%,#f9a8d4 80%,#c4b5fd 100%);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+  .ai b{font-size:34px;line-height:1;font-family:"Segoe UI",Arial,sans-serif;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .ai i{font-style:normal;font-size:11px;font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  main{padding:18px 22px 30px}
+  .err-box{display:none;background:var(--nobg);color:var(--no);border:1px solid #5a2626;border-radius:10px;padding:10px 14px;margin-bottom:12px}
+  .kpis{display:grid;grid-template-columns:repeat(6,minmax(130px,1fr));gap:12px;margin-bottom:14px}
+  .kpi{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px 16px;cursor:pointer;transition:.15s;border-top:3px solid #333}
+  .kpi:hover{border-color:#444}
+  .kpi.sel{border-color:var(--y);border-top-color:var(--y)}
+  .kpi .l{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+  .kpi .v{font-size:30px;font-weight:700;margin-top:4px;color:#fff}
+  .kpi .s{font-size:11px;color:var(--mut)}
+  .kpi.ok{border-top-color:var(--ok)} .kpi.ok .v{color:var(--ok)}
+  .kpi.no{border-top-color:var(--no)} .kpi.no .v{color:var(--no)}
+  .kpi.wa{border-top-color:var(--y)} .kpi.wa .v{color:var(--y)}
+  .kpi.gr .v{color:var(--gr)}
+  .kpi[data-r="MOV"]{border-top-color:var(--y)} .kpi[data-r="MOV"] .v{color:var(--y)}
+  .filters{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+  .filters label{display:flex;flex-direction:column;font-size:11px;color:var(--mut);gap:4px}
+  select,input{font:inherit;padding:7px 9px;border:1px solid #333;border-radius:8px;background:#0f0f0f;color:var(--tx);min-width:150px}
+  select:focus,input:focus{outline:none;border-color:var(--y)}
+  input[type=search]{min-width:220px}
+  button{font:inherit;font-weight:600;padding:8px 14px;border-radius:999px;border:1px solid var(--y);background:var(--y);color:#111;cursor:pointer}
+  button.sec{background:transparent;color:var(--y)}
+  .wrap{background:var(--card);border:1px solid var(--ln);border-radius:14px;overflow:auto;max-height:calc(100vh - 380px)}
+  table{border-collapse:separate;border-spacing:0;width:100%;white-space:nowrap}
+  th{position:sticky;top:0;background:var(--y);color:#111;text-align:left;font-weight:700;padding:9px 10px;font-size:12px;cursor:pointer;z-index:1}
+  th.num,td.num{text-align:right}
+  td{padding:7px 10px;border-bottom:1px solid var(--ln);color:#e6e6e6}
+  td.cut{max-width:170px;overflow:hidden;text-overflow:ellipsis}
+  td.cut2{max-width:230px;overflow:hidden;text-overflow:ellipsis}
+  tr:hover td{background:#1f1f1f}
+  tr{cursor:pointer}
+  .b{display:inline-block;padding:2px 9px;border-radius:10px;font-weight:700;font-size:11px}
+  .b.ok{color:var(--ok);background:var(--okbg)} .b.no{color:var(--no);background:var(--nobg)}
+  .b.wa{color:var(--y);background:var(--wabg)} .b.gr{color:var(--gr);background:var(--grbg)}
+  .x th.ext,.x td.ext{display:none}
+  .foot{display:flex;justify-content:space-between;color:var(--mut);font-size:11px;margin-top:8px}
+  .side{position:fixed;top:0;right:-470px;width:450px;height:100%;background:#121212;border-left:1px solid #2a2a2a;box-shadow:-6px 0 24px rgba(0,0,0,.6);transition:.2s;z-index:5;overflow:auto}
+  .side.open{right:0}
+  .side h2{margin:0;padding:18px;background:#0b0b0b;color:#fff;font-size:16px;border-bottom:4px solid var(--y)}
+  .side .c{padding:6px 18px 20px}
+  .side dl{display:grid;grid-template-columns:48% 52%;margin:0}
+  .side dt{color:var(--mut);padding:7px 0;border-bottom:1px solid var(--ln);font-size:12px}
+  .side dd{margin:0;padding:7px 0;border-bottom:1px solid var(--ln);font-weight:600;font-size:12px;word-break:break-word;color:#fff}
+  .close{float:right;cursor:pointer;font-size:18px;line-height:1;color:var(--y)}
+  ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#333;border-radius:6px}::-webkit-scrollbar-track{background:#111}
+  @media(max-width:1200px){.kpis{grid-template-columns:repeat(3,1fr)}.logo{width:180px}.ai{display:none}}
+</style>
+<style>
+#login{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 30% 20%,#2a2410,#0b0b0b 60%);display:flex;align-items:center;justify-content:center}
+#login .box{background:#151515;border:1px solid #333;border-radius:22px;padding:38px 40px;width:400px;box-shadow:0 20px 60px #000a}
+#login .tag{display:inline-block;border:1px solid #f5c518;color:#f5c518;border-radius:8px;padding:6px 12px;font-weight:700;letter-spacing:3px;font-size:12px}
+#login h1{color:#fff;font-size:28px;margin:16px 0 4px}#login p{color:#aaa;margin:0 0 20px;font-size:14px}
+#login label{display:block;color:#ddd;font-weight:600;font-size:13px;margin:10px 0 6px}
+#login input{width:100%;box-sizing:border-box;background:#0d0d0d;border:1px solid #333;border-radius:12px;color:#fff;padding:12px;font-size:15px}
+#login .bt{width:100%;margin-top:14px;border-radius:30px;padding:13px;font-weight:800;font-size:15px;cursor:pointer}
+#login .adm{background:#f5c518;color:#111;border:0}#login .gst{background:transparent;color:#f5c518;border:1px solid #f5c518}
+#login .ou{color:#777;text-align:center;font-size:12px;margin-top:16px}
+#login .msg{color:#ff6b6b;font-size:13px;min-height:18px;margin-top:8px}
+.ubar{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:6px;color:#ddd;font-size:13px}
+.ubar button{background:transparent;border:1px solid #f5c518;color:#f5c518;border-radius:20px;padding:5px 14px;cursor:pointer;font-weight:700}
+body.guest .soadm{display:none!important}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<div id="login"><form class="box" id="lform"><span class="tag">OPERAÇÕES · C6</span><h1>Acesso ao painel</h1><p>Checagem_Atuacao_C6_x_VisaoCliente</p>
+<label>Senha do administrador</label><input id="l_senha" type="password" autocomplete="current-password">
+<button class="bt adm" type="submit">Entrar como Administrador</button><div class="msg" id="l_msg"></div>
+<div class="ou">ou</div>
+<button class="bt gst" type="button" id="b_guest">Entrar como convidado (só visualizar)</button></form></div>
+<div class="hdr">
+  <div class="arc"></div><div class="arc2"></div>
+  <div class="logo"><b>C6</b><span>BANK</span></div>
+  <div class="vsep"></div>
+  <div class="ttl"><h1>Checagem_Atuacao_C6_x_VisaoCliente</h1><div class="bar"></div></div>
+  <div class="st">
+    <div>Atualizado em <b id="status">carregando…</b></div>
+    <div id="hbase">&nbsp;</div>
+    <div class="on"><span class="dot" id="dot"></span><span id="hauto">Atualização automática ligada</span></div>
+  </div>
+  <div class="vsep"></div>
+  <div class="ai"><b>ai</b><i>actionline</i></div>
+</div>
+<main>
+  <div class="ubar"><span id="u_perfil"></span><button id="b_sair">Sair</button></div>
+  <div class="err-box" id="errbox"></div>
+  <div class="kpis">
+    <div class="kpi" data-r=""><div class="l">Tabulações</div><div class="v" id="k_tot">–</div><div class="s" id="k_dia">&nbsp;</div></div>
+    <div class="kpi ok" data-r="FEITO"><div class="l">Feito</div><div class="v" id="k_ok">–</div><div class="s" id="k_pct">&nbsp;</div></div>
+    <div class="kpi no" data-r="NÃO FEITO"><div class="l">Não feito</div><div class="v" id="k_no">–</div><div class="s">ação não aparece na visão</div></div>
+    <div class="kpi wa" data-r="INDICAÇÃO – SEM VISÃO"><div class="l">Indicação sem visão</div><div class="v" id="k_ind">–</div><div class="s">não vem no relatório C6</div></div>
+    <div class="kpi gr" data-r="FORA DO RELATÓRIO"><div class="l">Fora do relatório</div><div class="v" id="k_fora">–</div><div class="s">aguardar base nova</div></div>
+    <div class="kpi" data-r="MOV"><div class="l">Valor movimentado</div><div class="v" id="k_val" style="font-size:20px">–</div><div class="s" id="k_base">&nbsp;</div></div>
+  </div>
+  <div class="filters">
+    <label>Dia da tabulação<select id="f_dia"></select></label>
+    <label>Supervisor<select id="f_sup"><option value="">Todos</option></select></label>
+    <label>Operador<select id="f_op"><option value="">Todos</option></select></label>
+    <label>Tabulação<select id="f_tab"><option value="">Todas</option></select></label>
+    <label>Resultado<select id="f_res"><option value="">Todos</option><option>FEITO</option><option>NÃO FEITO</option><option>INDICAÇÃO – SEM VISÃO</option><option>FORA DO RELATÓRIO</option></select></label>
+    <label>Buscar<input type="search" id="f_q" placeholder="cliente, CNPJ, telefone…"></label>
+    <button class="sec" id="b_ext">Mostrar colunas do relatório</button>
+    <button class="sec soadm" id="b_imp">Importar base</button><input type="file" id="f_imp" accept=".js,.json,.csv,.txt" style="display:none">
+    <button class="soadm" id="b_csv">Exportar Excel (CSV)</button>
+  </div>
+  <div class="wrap x" id="wrap"><table id="tb"><thead></thead><tbody></tbody></table></div>
+  <div class="foot"><span id="cnt"></span><span>Clique numa linha para ver todos os dados do cliente · O painel recarrega os dados sozinho a cada minuto</span></div>
+</main>
+<div class="side" id="side"><h2><span class="close" id="sclose">✕</span><span id="stitle">Detalhes</span></h2><div class="c"><dl id="sdl"></dl></div></div>
+
+<script>
+const COLS=[
+ ['DATA_HORA','Data/Hora'],['OPERADOR','Operador','cut'],['SUPERVISOR','Supervisor','cut'],['MAILING','Mailing','cut'],['CNPJ','CNPJ'],['CLIENTE','Cliente','cut2'],
+ ['TABULACAO','Tabulação','cut2'],['TIPO_CHAVEPIX','Tipo chave Pix'],['RESULTADO','Resultado'],['DATA_INICIO_ABERTURA','Data início abertura'],
+ ['VALOR_MOVIMENTADO','Valor movimentado (R$)','num'],['FAIXA','Valor x R$ 1.000'],['MOV_ENC','Movimentação encontrada'],['PRODUTO','Produto principal'],
+ ['TELEFONE','Telefone','ext'],['TELEFONE_APP','Telefone app','ext'],['FL_ATIVA','FL_ATIVA','ext'],['LIMITE_CONTA','Limite conta','ext num'],
+ ['DT_CADASTRO_CHAVEPIX','Dt cadastro chave Pix','ext'],['PIX_FORTE','Chave Pix forte','ext'],['VL_CASH_IN','Cash-in (R$)','ext num'],
+ ['FL_CASH_IN_MAIOR_1000','Cash-in > 1000','ext'],['FL_ELEGIBILIDADE_BOLETO','Elegível boleto','ext'],['DATA_LIBERACAO_BOLETO','Dt liberação boleto','ext'],
+ ['VL_BOLETO','Boleto (R$)','ext num'],['QTD_EMISSAO_BOLETO','Qtd boletos','ext num'],['ELEGIBILIDADE_C6PAY','Elegível C6 Pay','ext'],
+ ['FL_SOLICITACAO_C6PAY','Solicitou C6 Pay','ext'],['DT_SOLICITACAO_C6PAY','Dt solicitação C6 Pay','ext'],['FL_ENTREGA_C6PAY','Entrega C6 Pay','ext'],
+ ['DT_INSTALACAO','Dt instalação','ext'],['INSTAL_C6PAY','Instalou C6 Pay','ext'],['TPV_C6PAY','TPV C6 Pay M0 (R$)','ext num'],['TPV_C6PAY_M1','TPV C6 Pay M1 (R$)','ext num'],
+ ['DT_ENTREGA_CARTAO','Dt entrega cartão','ext'],['CARTAO_ATIVO','Cartão ativo','ext'],['LIMITE_CARTAO','Limite cartão','ext num'],
+ ['SPENDING_CARTAO','Gasto cartão M0 (R$)','ext num'],['SPENDING_CREDITO_M1','Gasto cartão M1 (R$)','ext num']];
+const MONEY=new Set(['VALOR_MOVIMENTADO','LIMITE_CONTA','VL_CASH_IN','VL_BOLETO','TPV_C6PAY','TPV_C6PAY_M1','LIMITE_CARTAO','SPENDING_CARTAO','SPENDING_CREDITO_M1']);
+const $=id=>document.getElementById(id);
+const brl=v=>(v==null||v==='')?'':Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const cls=r=>r==='FEITO'?'ok':r==='NÃO FEITO'?'no':r&&r.startsWith('INDICA')?'wa':'gr';
+let rows=[],sortK='DATA_HORA',sortD=-1,kpiMov=false;
+
+function enrich(d){
+  const n=x=>Number(x)||0;
+  const p=[];
+  if(n(d.VL_CASH_IN)>0)p.push(['Cash-in',n(d.VL_CASH_IN)]);
+  if(n(d.VL_BOLETO)>0)p.push(['Boleto',n(d.VL_BOLETO)]);
+  if(n(d.TPV_C6PAY)>0)p.push(['C6 Pay',n(d.TPV_C6PAY)]);
+  if(n(d.SPENDING_CARTAO)>0)p.push(['Cartão',n(d.SPENDING_CARTAO)]);
+  const vis=Number(d.NA_VISAO)===1;
+  d.VALOR_MOVIMENTADO=vis?n(d.VALOR_MOVIMENTADO):null;
+  d.FAIXA=!vis?'':d.VALOR_MOVIMENTADO===0?'SEM MOVIMENTAÇÃO':d.VALOR_MOVIMENTADO>=1000?'MAIOR QUE R$ 1.000':'MENOR QUE R$ 1.000';
+  let m=!vis?'':p.length?p.map(x=>x[0]).join(' / '):'Nenhuma movimentação';
+  if(vis&&d.TABULACAO==='CHAVE PIX COM MOVIMENTAÇÃO') m=(Number(d.PIX_FORTE)>0?'Pix forte OK | ':'SEM Pix forte | ')+m;
+  d.MOV_ENC=m;
+  d.PRODUTO=!vis?'':p.length?p.sort((a,b)=>b[1]-a[1])[0][0]:'-';
+  d.PIX_FORTE=vis?(Number(d.PIX_FORTE)>0?'SIM':'NÃO'):'';
+  return d;
+}
+function fill(sel,vals,keep){const v=sel.value;sel.length=keep;[...vals].sort().forEach(x=>{const o=document.createElement('option');o.value=o.textContent=x;sel.appendChild(o)});if([...sel.options].some(o=>o.value===v))sel.value=v;}
+function load(){
+  const s=document.createElement('script');s.src='dados.js?t='+Date.now();
+  s.onload=()=>{s.remove();apply()};
+  s.onerror=()=>{s.remove();showErr('Os dados do painel ainda não foram gerados. Avise o responsável pelo painel.')};
+  document.body.appendChild(s);
+}
+function showErr(t){if($('hauto'))$('hauto').textContent=t?'Falha na última atualização':'Atualização automática ligada';$('errbox').style.display=t?'block':'none';$('errbox').textContent=t||'';$('dot').classList.toggle('err',!!t);}
+function apply(){
+  rows=(window.DADOS||[]).map(enrich);
+  showErr(window.ERRO?('Última tentativa de atualização falhou: '+window.ERRO+' — mostrando os dados anteriores.'):'');
+  $('status').textContent=(window.ATUALIZADO||'—');
+  const dias=[...new Set(rows.map(r=>r.DIA))].sort().reverse();
+  const fd=$('f_dia'),cur=fd.value;fd.length=0;
+  dias.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d.split('-').reverse().join('/');fd.appendChild(o)});
+  if(dias.includes(cur))fd.value=cur;
+  const base=rows.find(r=>r.DATA_BASE_VISAO);$('k_base').textContent=base?('Visão Cliente de '+base.DATA_BASE_VISAO):'';$('hbase').textContent=base?('Visão Cliente até '+base.DATA_BASE_VISAO):'';
+  render();
+}
+function filtered(){
+  const d=$('f_dia').value,sp=$('f_sup').value,op=$('f_op').value,tb=$('f_tab').value,rs=$('f_res').value,q=$('f_q').value.trim().toUpperCase();
+  return rows.filter(r=>r.DIA===d&&(!sp||r.SUPERVISOR===sp)&&(!op||r.OPERADOR===op)&&(!tb||r.TABULACAO===tb)&&(!rs||r.RESULTADO===rs)&&(!kpiMov||r.VALOR_MOVIMENTADO>0)
+    &&(!q||[r.CLIENTE,r.CNPJ,r.TELEFONE,r.TELEFONE_APP,r.OPERADOR,r.MAILING].join(' ').toUpperCase().includes(q)));
+}
+function render(){
+  const dayRows=rows.filter(r=>r.DIA===$('f_dia').value);
+  fill($('f_sup'),new Set(dayRows.map(r=>r.SUPERVISOR).filter(Boolean)),1);
+  fill($('f_op'),new Set(dayRows.filter(r=>!$('f_sup').value||r.SUPERVISOR===$('f_sup').value).map(r=>r.OPERADOR).filter(Boolean)),1);
+  fill($('f_tab'),new Set(dayRows.map(r=>r.TABULACAO).filter(Boolean)),1);
+  const base=dayRows.filter(r=>(!$('f_sup').value||r.SUPERVISOR===$('f_sup').value)&&(!$('f_op').value||r.OPERADOR===$('f_op').value)&&(!$('f_tab').value||r.TABULACAO===$('f_tab').value));
+  const c=k=>base.filter(r=>r.RESULTADO===k).length, ok=c('FEITO'),no=c('NÃO FEITO');
+  $('k_tot').textContent=base.length;$('k_ok').textContent=ok;$('k_no').textContent=no;
+  $('k_ind').textContent=c('INDICAÇÃO – SEM VISÃO');$('k_fora').textContent=c('FORA DO RELATÓRIO');
+  $('k_pct').textContent=(ok+no)?(Math.round(ok/(ok+no)*100)+'% de acerto (feito ÷ conferíveis)'):'';
+  $('k_dia').textContent=$('f_dia').value?('dia '+$('f_dia').value.split('-').reverse().join('/')):'';
+  $('k_val').textContent='R$ '+brl(base.reduce((a,r)=>a+(r.VALOR_MOVIMENTADO||0),0));
+  document.querySelectorAll('.kpi').forEach(k=>k.classList.toggle('sel',(k.dataset.r==='MOV'&&kpiMov)||(!kpiMov&&k.dataset.r!==''&&k.dataset.r===$('f_res').value)));
+  let data=filtered();
+  data.sort((a,b)=>{let x=a[sortK],y=b[sortK];if(x==null)x='';if(y==null)y='';return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y)))*sortD});
+  $('tb').tHead.innerHTML='<tr>'+COLS.map(([k,t,f])=>`<th class="${f||''}" data-k="${k}">${t}${sortK===k?(sortD>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>';
+  $('tb').tBodies[0].innerHTML=data.map((r,i)=>'<tr data-i="'+rows.indexOf(r)+'">'+COLS.map(([k,t,f])=>{
+    let v=r[k];
+    if(k==='RESULTADO')v=`<span class="b ${cls(v)}">${v}</span>`;
+    else if(k==='FAIXA')v=v?`<span class="b ${v.startsWith('MAIOR')?'ok':v.startsWith('MENOR')?'wa':'no'}">${v}</span>`:'';
+    else if(MONEY.has(k))v=brl(v);
+    else if(v==null)v='';
+    const tt=(f||'').includes('cut')?` title="${String(r[k]||'').replace(/"/g,'&quot;')}"`:'';return `<td class="${f||''}"${tt}>${v}</td>`}).join('')+'</tr>').join('');
+  $('cnt').textContent=data.length+' tabulação(ões) na tela';
+}
+function csv(){
+  const data=filtered(),esc=v=>{v=v==null?'':String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const lines=[COLS.map(c=>c[1]).join(';')].concat(data.map(r=>COLS.map(([k])=>MONEY.has(k)&&r[k]!=null&&r[k]!==''?brl(r[k]):esc(r[k])).join(';')));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  a.download='checagem_c6_'+$('f_dia').value+'.csv';a.click();
+}
+['f_dia','f_sup','f_op','f_tab','f_res'].forEach(id=>$(id).addEventListener('change',()=>{kpiMov=false;render()}));
+$('f_q').addEventListener('input',render);
+$('b_ext').onclick=()=>{const w=$('wrap');w.classList.toggle('x');$('b_ext').textContent=w.classList.contains('x')?'Mostrar colunas do relatório':'Esconder colunas do relatório'};
+$('b_csv').onclick=csv;
+document.querySelectorAll('.kpi').forEach(k=>k.onclick=()=>{if(k.dataset.r==='MOV'){kpiMov=!kpiMov;$('f_res').value='';}else{kpiMov=false;$('f_res').value=k.dataset.r;}render()});
+$('tb').tHead.addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;sortD=sortK===k?-sortD:1;sortK=k;render()});
+$('tb').tBodies[0].addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr)return;const r=rows[+tr.dataset.i];
+  $('stitle').textContent=r.CLIENTE||r.CNPJ;
+  $('sdl').innerHTML=COLS.map(([k,t])=>`<dt>${t}</dt><dd>${k==='RESULTADO'?`<span class="b ${cls(r[k])}">${r[k]}</span>`:(MONEY.has(k)?brl(r[k]):(r[k]==null?'':r[k]))}</dd>`).join('')+`<dt>Base Visão Cliente</dt><dd>${r.DATA_BASE_VISAO||''}</dd>`;
+  $('side').classList.add('open')});
+$('sclose').onclick=()=>$('side').classList.remove('open');
+
+let importado=false;
+function parseCSV(t){
+  t=t.replace(/^﻿/,'');const sep=(t.split('\n')[0].match(/;/g)||[]).length?';':',';
+  const out=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c=='"')q=true;else if(c==sep){row.push(f);f=''}
+    else if(c=='\n'){row.push(f.replace(/\r$/,''));out.push(row);row=[];f=''}else f+=c}
+  if(f||row.length){row.push(f);out.push(row)}
+  const hd=out.shift().map(x=>x.trim());
+  const map={};COLS.forEach(([k,t])=>{map[t.toUpperCase()]=k;map[k]=k});
+  const keys=hd.map(x=>map[x.toUpperCase()]||x.toUpperCase().replace(/\s+/g,'_'));
+  const num=v=>{v=String(v).trim();if(v==='')return null;return Number(v.replace(/\./g,'').replace(',','.'))};
+  return out.filter(r=>r.some(x=>x!=='')).map(r=>{const o={};keys.forEach((k,i)=>o[k]=MONEY.has(k)?num(r[i]??''):(r[i]??''));
+    if(!o.DIA&&o.DATA_HORA)o.DIA=String(o.DATA_HORA).slice(0,10);
+    if(o.NA_VISAO==null)o.NA_VISAO=(o.RESULTADO==='FEITO'||o.RESULTADO==='NÃO FEITO')?1:0;
+    if(o.VALOR_MOVIMENTADO==null)o.VALOR_MOVIMENTADO=0;return o});
+}
+$('b_imp').onclick=()=>$('f_imp').click();
+$('f_imp').onchange=e=>{const fl=e.target.files[0];if(!fl)return;const rd=new FileReader();
+  rd.onload=()=>{try{const t=rd.result;let d;
+    if(/\.csv$|\.txt$/i.test(fl.name))d=parseCSV(t);
+    else if(/\.json$/i.test(fl.name))d=JSON.parse(t);
+    else{const w={};new Function('window',t)(w);d=w.DADOS;window.ATUALIZADO=w.ATUALIZADO;}
+    if(!Array.isArray(d)||!d.length)throw new Error('arquivo sem linhas');
+    window.DADOS=d;window.ERRO=null;if(!window.ATUALIZADO||/\.csv$|\.json$/i.test(fl.name))window.ATUALIZADO='importado de '+fl.name;
+    importado=true;$('f_dia').length=0;apply();
+    $('hauto')&&($('hauto').textContent='Base importada manualmente');
+  }catch(x){alert('Não consegui ler o arquivo: '+x.message)}};
+  rd.readAsText(fl,'utf-8');e.target.value=''};
+
+const SS=window.sessionStorage;
+async function sha(s){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function entrar(perfil){SS.setItem('c6p',perfil);document.body.classList.toggle('guest',perfil!=='adm');
+  $('u_perfil').textContent='Perfil: '+(perfil==='adm'?'Administrador':'Convidado');$('login').style.display='none';}
+$('lform').onsubmit=async e=>{e.preventDefault();const s=$('l_senha').value;
+  if(!window.ADM_HASH){$('l_msg').textContent='Senha ainda não configurada.';return}
+  if(s&&await sha('c6adm|'+s)===window.ADM_HASH){$('l_senha').value='';$('l_msg').textContent='';entrar('adm')}else $('l_msg').textContent='Senha incorreta.'};
+$('b_guest').onclick=()=>entrar('guest');
+$('b_sair').onclick=()=>{SS.removeItem('c6p');$('login').style.display='flex'};
+if(SS.getItem('c6p'))entrar(SS.getItem('c6p'));
+load();setInterval(()=>{if(!importado)load()},60000);
+</script>
+</body>
+</html>
