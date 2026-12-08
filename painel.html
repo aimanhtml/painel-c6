@@ -132,8 +132,8 @@
     <div class="kpi" data-r="MOV"><div class="l">Valor movimentado</div><div class="v" id="k_val" style="font-size:20px">–</div><div class="s" id="k_base">&nbsp;</div></div>
   </div>
   <div class="metabar" id="metaBox">
-    <div class="mbcell"><span class="mbk">Meta do dia</span><input type="number" id="f_meta" min="0" step="1" placeholder="0"></div>
-    <div class="mbcell"><span class="mbk">Realizado (feito)</span><span class="mbreal" id="m_real">0</span></div>
+    <div class="mbcell"><span class="mbk">Meta do mês</span><input type="number" id="f_meta" min="0" step="1" placeholder="0"></div>
+    <div class="mbcell"><span class="mbk">Realizado no mês (feito)</span><span class="mbreal" id="m_real">0</span></div>
     <div class="mbtrack"><div class="mbprog" id="m_fill"></div></div>
     <div class="mbpct" id="m_pct">–</div>
   </div>
@@ -236,7 +236,7 @@ function render(){
   $('k_pct').textContent=(ok+no)?(Math.round(ok/(ok+no)*100)+'% de acerto (feito ÷ conferíveis)'):'';
   $('k_dia').textContent=$('f_dia').value?('dia '+$('f_dia').value.split('-').reverse().join('/')):'';
   $('k_val').textContent='R$ '+brl(base.reduce((a,r)=>a+(r.VALOR_MOVIMENTADO||0),0));
-  updateMeta(ok);
+  updateMeta(rows.filter(r=>r.RESULTADO==='FEITO').length);
   document.querySelectorAll('.kpi').forEach(k=>k.classList.toggle('sel',(k.dataset.r==='MOV'&&kpiMov)||(!kpiMov&&k.dataset.r!==''&&k.dataset.r===$('f_res').value)));
   let data=filtered();
   data.sort((a,b)=>{let x=a[sortK],y=b[sortK];if(x==null)x='';if(y==null)y='';return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y)))*sortD});
