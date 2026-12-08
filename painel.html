@@ -78,13 +78,39 @@
   .side dd{margin:0;padding:7px 0;border-bottom:1px solid var(--ln);font-weight:600;font-size:12px;word-break:break-word;color:#fff}
   .close{float:right;cursor:pointer;font-size:18px;line-height:1;color:var(--y)}
   ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#333;border-radius:6px}::-webkit-scrollbar-track{background:#111}
-  @media(max-width:1200px){.kpis{grid-template-columns:repeat(3,1fr)}.logo{width:180px}.ai{display:none}}
+  .hdr{perspective:900px}
+  .themebtn{position:absolute;top:12px;right:12px;z-index:6;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;cursor:pointer;font-size:15px;padding:0;line-height:1}
+  body.light .themebtn{border-color:var(--ln);background:#fff;color:#333}
+  .logo{transform-style:preserve-3d;position:relative;overflow:hidden;transition:transform .5s cubic-bezier(.22,1,.36,1),box-shadow .5s;will-change:transform}
+  .logo b,.logo span{transform:translateZ(45px)}
+  .logo .glare{position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.4),transparent 45%);opacity:0;transition:opacity .4s;pointer-events:none;z-index:3}
+  .logo:hover .glare{opacity:1}
+  .metabar{display:flex;align-items:center;gap:20px;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px 18px;margin-bottom:12px}
+  .metabar .mbcell{display:flex;flex-direction:column;gap:2px}
+  .metabar .mbk{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.8px;font-weight:700}
+  .metabar input{width:92px;text-align:center;font-weight:700;font-size:18px;padding:3px 6px}
+  .metabar .mbreal{font-size:26px;font-weight:800;color:var(--tx);line-height:1}
+  .metabar .mbtrack{flex:1;height:16px;min-width:120px;background:rgba(150,150,150,.18);border-radius:10px;overflow:hidden}
+  .metabar .mbprog{height:100%;width:0;border-radius:10px;transition:width .7s cubic-bezier(.22,1,.36,1),background .7s}
+  .metabar .mbpct{min-width:70px;text-align:right;font-weight:800;font-size:20px;color:var(--tx)}
+  @media(max-width:900px){.metabar{flex-wrap:wrap}}
+  body.light{--bg:#eef0f3;--card:#ffffff;--card2:#f6f7f9;--tx:#1b1b1f;--mut:#6b6b70;--ln:#e1e3e8}
+  body.light .hdr{background:linear-gradient(100deg,#ffffff 0%,#f3f4f6 60%,#eceef1 100%);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+  body.light .ttl h1{color:#1b1b1f}
+  body.light .st{color:#555} body.light .st b{color:#111}
+  body.light td{color:#2a2a2a}
+  body.light tr:hover td{background:#eef1f5}
+  body.light select,body.light input{background:#fff;color:#1b1b1f;border-color:#cfd2d8}
+  body.light .side{background:#fff} body.light .side h2{background:#f3f4f6;color:#111}
+  body.light .wrap,body.light .filters,body.light .kpi{background:var(--card)}
+  @media(max-width:1200px){.kpis{grid-template-columns:repeat(3,1fr)}.logo{width:180px}.ai{display:none}.meta{margin-left:0}}
 </style>
 </head>
 <body>
 <div class="hdr">
   <div class="arc"></div><div class="arc2"></div>
-  <div class="logo"><b>C6</b><span>BANK</span></div>
+  <button id="themebtn" class="themebtn" title="Alternar tema">☀️</button>
+  <div class="logo" id="logo"><div class="glare"></div><b>C6</b><span>BANK</span></div>
   <div class="vsep"></div>
   <div class="ttl"><h1>Checagem_Atuacao_C6_x_VisaoCliente</h1><div class="bar"></div></div>
   <div class="st">
@@ -104,6 +130,12 @@
     <div class="kpi wa" data-r="INDICAÇÃO – SEM VISÃO"><div class="l">Indicação sem visão</div><div class="v" id="k_ind">–</div><div class="s">não vem no relatório C6</div></div>
     <div class="kpi gr" data-r="FORA DO RELATÓRIO"><div class="l">Fora do relatório</div><div class="v" id="k_fora">–</div><div class="s">aguardar base nova</div></div>
     <div class="kpi" data-r="MOV"><div class="l">Valor movimentado</div><div class="v" id="k_val" style="font-size:20px">–</div><div class="s" id="k_base">&nbsp;</div></div>
+  </div>
+  <div class="metabar" id="metaBox">
+    <div class="mbcell"><span class="mbk">Meta do dia</span><input type="number" id="f_meta" min="0" step="1" placeholder="0"></div>
+    <div class="mbcell"><span class="mbk">Realizado (feito)</span><span class="mbreal" id="m_real">0</span></div>
+    <div class="mbtrack"><div class="mbprog" id="m_fill"></div></div>
+    <div class="mbpct" id="m_pct">–</div>
   </div>
   <div class="filters">
     <label>Dia da tabulação<select id="f_dia"></select></label>
@@ -204,6 +236,7 @@ function render(){
   $('k_pct').textContent=(ok+no)?(Math.round(ok/(ok+no)*100)+'% de acerto (feito ÷ conferíveis)'):'';
   $('k_dia').textContent=$('f_dia').value?('dia '+$('f_dia').value.split('-').reverse().join('/')):'';
   $('k_val').textContent='R$ '+brl(base.reduce((a,r)=>a+(r.VALOR_MOVIMENTADO||0),0));
+  updateMeta(ok);
   document.querySelectorAll('.kpi').forEach(k=>k.classList.toggle('sel',(k.dataset.r==='MOV'&&kpiMov)||(!kpiMov&&k.dataset.r!==''&&k.dataset.r===$('f_res').value)));
   let data=filtered();
   data.sort((a,b)=>{let x=a[sortK],y=b[sortK];if(x==null)x='';if(y==null)y='';return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y)))*sortD});
@@ -234,6 +267,31 @@ $('tb').tBodies[0].addEventListener('click',e=>{const tr=e.target.closest('tr');
   $('sdl').innerHTML=COLS.map(([k,t])=>`<dt>${t}</dt><dd>${k==='RESULTADO'?`<span class="b ${cls(r[k])}">${r[k]}</span>`:(MONEY.has(k)?brl(r[k]):(r[k]==null?'':r[k]))}</dd>`).join('')+`<dt>Base Visão Cliente</dt><dd>${r.DATA_BASE_VISAO||''}</dd>`;
   $('side').classList.add('open')});
 $('sclose').onclick=()=>$('side').classList.remove('open');
+function lvColor(pct){const p=Math.max(0,Math.min(100,pct));const hue=45+(140-45)*(p/100);return 'hsl('+hue+',88%,50%)';}
+function updateMeta(real){
+  const meta=Number($('f_meta').value)||0;
+  $('m_real').textContent=real;
+  const pct=meta>0?Math.round(real/meta*100):0;
+  const col=lvColor(pct);
+  $('m_fill').style.width=Math.min(100,pct)+'%';
+  $('m_fill').style.background=col;
+  $('m_pct').textContent=meta>0?(pct+'%'+(pct>=100?' ✓':'')):'–';
+  $('m_pct').style.color=meta>0?col:'var(--mut)';
+}
+(function(){const m=localStorage.getItem('c6_meta');if(m!==null)$('f_meta').value=m;})();
+$('f_meta').addEventListener('input',()=>{localStorage.setItem('c6_meta',$('f_meta').value);render()});
+function setTheme(t){document.body.classList.toggle('light',t==='light');$('themebtn').textContent=t==='light'?'🌙':'☀️';localStorage.setItem('c6_theme',t);}
+$('themebtn').onclick=()=>setTheme(document.body.classList.contains('light')?'dark':'light');
+setTheme(localStorage.getItem('c6_theme')||'dark');
+(function(){const lg=$('logo');if(!lg)return;
+  lg.addEventListener('mousemove',e=>{const r=lg.getBoundingClientRect();const px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+    const rx=(py-.5)*-18,ry=(px-.5)*26;
+    lg.style.transition='transform .08s linear,box-shadow .08s linear';
+    lg.style.transform='rotateX('+rx+'deg) rotateY('+ry+'deg) scale(1.06)';
+    lg.style.boxShadow=(-ry)+'px '+(rx+6)+'px 28px rgba(0,0,0,.45)';
+    lg.style.setProperty('--mx',(px*100)+'%');lg.style.setProperty('--my',(py*100)+'%');});
+  lg.addEventListener('mouseleave',()=>{lg.style.transition='transform .5s cubic-bezier(.22,1,.36,1),box-shadow .5s';lg.style.transform='';lg.style.boxShadow='';});
+})();
 load();setInterval(load,60000);
 </script>
 </body>
