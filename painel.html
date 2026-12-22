@@ -104,10 +104,14 @@
   body.light select,body.light input{background:#fff;color:#1b1b1f;border-color:#cfd2d8}
   body.light .side{background:#fff} body.light .side h2{background:#f3f4f6;color:#111}
   body.light .wrap,body.light .filters,body.light .kpi{background:var(--card)}
-  .daysel{position:relative;display:inline-block}
-  .daymenu{display:none;position:absolute;z-index:7;top:calc(100% + 6px);left:0;background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:8px;min-width:180px;max-height:280px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+  .daysel{position:relative;display:flex;flex-direction:column;gap:4px}
+  .daysel .flab{font-size:11px;color:var(--mut)}
+  .daybtn{font:inherit;padding:7px 9px;border:1px solid #333;border-radius:8px;background:#0f0f0f;color:var(--tx);min-width:180px;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .daybtn:hover{border-color:var(--y)} .daybtn .cv{color:var(--mut)}
+  body.light .daybtn{background:#fff;color:#1b1b1f;border-color:#cfd2d8}
+  .daymenu{display:none;position:absolute;z-index:7;top:calc(100% + 4px);left:0;background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:8px;min-width:190px;max-height:300px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.4)}
   .daysel.open .daymenu{display:block}
-  .daymenu label{display:flex;align-items:center;gap:8px;padding:5px 6px;font-size:12px;color:var(--tx);cursor:pointer;white-space:nowrap}
+  .daymenu label{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:8px;padding:5px 6px;font-size:12px;color:var(--tx);cursor:pointer;white-space:nowrap}
   .daymenu label:hover{background:var(--card2)}
   .daymenu .dall{font-weight:700;border-bottom:1px solid var(--ln);margin-bottom:4px;padding-bottom:7px}
   .daymenu input[type=checkbox]{min-width:0;width:16px;height:16px;accent-color:var(--y)}
@@ -146,15 +150,16 @@
     <div class="mbpct" id="m_pct">–</div>
   </div>
   <div class="filters">
-    <label>Dia da tabulação<select id="f_dia"></select></label>
+    <div class="daysel" id="daysel"><span class="flab">Dia da tabulação</span>
+      <button class="daybtn" id="b_days" type="button"><span id="daylbl">–</span><span class="cv">▾</span></button>
+      <div class="daymenu" id="daymenu"><label class="dall"><input type="checkbox" id="d_all"> Selecionar tudo</label><div id="dlist"></div></div>
+    </div>
     <label>Supervisor<select id="f_sup"><option value="">Todos</option></select></label>
     <label>Operador<select id="f_op"><option value="">Todos</option></select></label>
     <label>Tabulação<select id="f_tab"><option value="">Todas</option></select></label>
     <label>Resultado<select id="f_res"><option value="">Todos</option><option>FEITO</option><option>NÃO FEITO</option><option>INDICAÇÃO – SEM VISÃO</option><option>FORA DO RELATÓRIO</option></select></label>
     <label>Buscar<input type="search" id="f_q" placeholder="cliente, CNPJ, telefone…"></label>
     <button class="sec" id="b_ext">Mostrar colunas do relatório</button>
-    <div class="daysel" id="daysel"><button class="sec" id="b_days" type="button">Dias p/ baixar ▾</button>
-      <div class="daymenu" id="daymenu"><label class="dall"><input type="checkbox" id="d_all"> Todos os dias</label><div id="dlist"></div></div></div>
     <button id="b_csv">Exportar Excel (CSV)</button>
   </div>
   <div class="wrap x" id="wrap"><table id="tb"><thead></thead><tbody></tbody></table></div>
@@ -179,7 +184,7 @@ const MONEY=new Set(['VALOR_MOVIMENTADO','LIMITE_CONTA','VL_CASH_IN','VL_BOLETO'
 const $=id=>document.getElementById(id);
 const brl=v=>(v==null||v==='')?'':Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const cls=r=>r==='FEITO'?'ok':r==='NÃO FEITO'?'no':r&&r.startsWith('INDICA')?'wa':'gr';
-let rows=[],sortK='DATA_HORA',sortD=-1,kpiMov=false;
+let rows=[],sortK='DATA_HORA',sortD=-1,kpiMov=false,DIAS=[];
 
 function enrich(d){
   const n=x=>Number(x)||0;
@@ -223,20 +228,17 @@ function apply(){
   showErr(window.ERRO?('Última tentativa de atualização falhou: '+window.ERRO+' — mostrando os dados anteriores.'):'');
   $('status').textContent=(window.ATUALIZADO||'—');
   const dias=[...new Set(rows.map(r=>r.DIA))].sort().reverse();
-  const fd=$('f_dia'),cur=fd.value;fd.length=0;
-  dias.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d.split('-').reverse().join('/');fd.appendChild(o)});
-  if(dias.includes(cur))fd.value=cur;
-  buildDayMenu(dias,fd.value);
+  buildDayMenu(dias);
   const base=rows.find(r=>r.DATA_BASE_VISAO);$('k_base').textContent=base?('Visão Cliente de '+base.DATA_BASE_VISAO):'';$('hbase').textContent=base?('Visão Cliente até '+base.DATA_BASE_VISAO):'';
   render();
 }
 function filtered(){
-  const d=$('f_dia').value,sp=$('f_sup').value,op=$('f_op').value,tb=$('f_tab').value,rs=$('f_res').value,q=$('f_q').value.trim().toUpperCase();
-  return rows.filter(r=>r.DIA===d&&(!sp||r.SUPERVISOR===sp)&&(!op||r.OPERADOR===op)&&(!tb||r.TABULACAO===tb)&&(!rs||r.RESULTADO===rs)&&(!kpiMov||r.VALOR_MOVIMENTADO>0)
+  const sel=new Set(curDays()),sp=$('f_sup').value,op=$('f_op').value,tb=$('f_tab').value,rs=$('f_res').value,q=$('f_q').value.trim().toUpperCase();
+  return rows.filter(r=>sel.has(r.DIA)&&(!sp||r.SUPERVISOR===sp)&&(!op||r.OPERADOR===op)&&(!tb||r.TABULACAO===tb)&&(!rs||r.RESULTADO===rs)&&(!kpiMov||r.VALOR_MOVIMENTADO>0)
     &&(!q||[r.CLIENTE,r.CNPJ,r.TELEFONE,r.TELEFONE_APP,r.OPERADOR,r.MAILING].join(' ').toUpperCase().includes(q)));
 }
 function render(){
-  const dayRows=rows.filter(r=>r.DIA===$('f_dia').value);
+  const selD=new Set(curDays());const dayRows=rows.filter(r=>selD.has(r.DIA));
   fill($('f_sup'),new Set(dayRows.map(r=>r.SUPERVISOR).filter(Boolean)),1);
   fill($('f_op'),new Set(dayRows.filter(r=>!$('f_sup').value||r.SUPERVISOR===$('f_sup').value).map(r=>r.OPERADOR).filter(Boolean)),1);
   fill($('f_tab'),new Set(dayRows.map(r=>r.TABULACAO).filter(Boolean)),1);
@@ -245,7 +247,7 @@ function render(){
   $('k_tot').textContent=base.length;$('k_ok').textContent=ok;$('k_no').textContent=no;
   $('k_ind').textContent=c('INDICAÇÃO – SEM VISÃO');$('k_fora').textContent=c('FORA DO RELATÓRIO');
   $('k_pct').textContent=(ok+no)?(Math.round(ok/(ok+no)*100)+'% de acerto (feito ÷ conferíveis)'):'';
-  $('k_dia').textContent=$('f_dia').value?('dia '+$('f_dia').value.split('-').reverse().join('/')):'';
+  $('k_dia').textContent=selD.size===1?('dia '+[...selD][0].split('-').reverse().join('/')):(selD.size+' dias selecionados');
   $('k_val').textContent='R$ '+brl(base.reduce((a,r)=>a+(r.VALOR_MOVIMENTADO||0),0));
   updateMeta(rows.filter(r=>r.RESULTADO==='FEITO').length);
   document.querySelectorAll('.kpi').forEach(k=>k.classList.toggle('sel',(k.dataset.r==='MOV'&&kpiMov)||(!kpiMov&&k.dataset.r!==''&&k.dataset.r===$('f_res').value)));
@@ -261,22 +263,29 @@ function render(){
     const tt=(f||'').includes('cut')?` title="${String(r[k]||'').replace(/"/g,'&quot;')}"`:'';return `<td class="${f||''}"${tt}>${v}</td>`}).join('')+'</tr>').join('');
   $('cnt').textContent=data.length+' tabulação(ões) na tela';
 }
-function buildDayMenu(dias,def){
+function buildDayMenu(dias){
+  DIAS=dias;
   const dl=$('dlist');if(!dl)return;
   const prev=new Set([...dl.querySelectorAll('input:checked')].map(c=>c.value));
   const first=dl.childElementCount===0;
-  dl.innerHTML=dias.map(d=>`<label><input type="checkbox" value="${d}" ${((first?d===def:prev.has(d)))?'checked':''}> ${d.split('-').reverse().join('/')}</label>`).join('');
-  syncAll();
+  dl.innerHTML=dias.map(d=>`<label><input type="checkbox" value="${d}" ${((first?d===dias[0]:prev.has(d)))?'checked':''}> ${d.split('-').reverse().join('/')}</label>`).join('');
+  dayChanged(true);
 }
-function syncAll(){const b=[...document.querySelectorAll('#dlist input')],c=b.filter(x=>x.checked);const a=$('d_all');if(a)a.checked=b.length>0&&c.length===b.length;}
-function selDays(){const c=[...document.querySelectorAll('#dlist input:checked')].map(x=>x.value);return c.length?c:[$('f_dia').value];}
-function exportRows(){
-  const days=new Set(selDays());
-  const sp=$('f_sup').value,op=$('f_op').value,tb=$('f_tab').value,rs=$('f_res').value,q=$('f_q').value.trim().toUpperCase();
-  return rows.filter(r=>days.has(r.DIA)&&(!sp||r.SUPERVISOR===sp)&&(!op||r.OPERADOR===op)&&(!tb||r.TABULACAO===tb)&&(!rs||r.RESULTADO===rs)&&(!kpiMov||r.VALOR_MOVIMENTADO>0)
-    &&(!q||[r.CLIENTE,r.CNPJ,r.TELEFONE,r.TELEFONE_APP,r.OPERADOR,r.MAILING].join(' ').toUpperCase().includes(q)))
-    .sort((a,b)=>String(a.DATA_HORA).localeCompare(String(b.DATA_HORA)));
+function curDays(){let c=[...document.querySelectorAll('#dlist input:checked')].map(x=>x.value);if(!c.length&&DIAS.length)c=[DIAS[0]];return c;}
+function dayLabel(){
+  const c=[...document.querySelectorAll('#dlist input:checked')].map(x=>x.value);
+  if(c.length<=1){const d=c[0]||DIAS[0];return d?d.split('-').reverse().join('/'):'–';}
+  if(c.length===DIAS.length)return 'Todos ('+c.length+')';
+  return c.length+' dias';
 }
+function dayChanged(skipRender){
+  const boxes=[...document.querySelectorAll('#dlist input')];
+  if(boxes.length&&!boxes.some(b=>b.checked)){const f=boxes.find(b=>b.value===DIAS[0])||boxes[0];if(f)f.checked=true;}
+  const checked=boxes.filter(b=>b.checked),a=$('d_all');if(a)a.checked=boxes.length>0&&checked.length===boxes.length;
+  if($('daylbl'))$('daylbl').textContent=dayLabel();
+  if(!skipRender)render();
+}
+function exportRows(){return filtered().slice().sort((a,b)=>String(a.DATA_HORA).localeCompare(String(b.DATA_HORA)));}
 function csv(){
   const data=exportRows();
   if(!data.length){alert('Nenhum dia selecionado ou sem dados para baixar.');return;}
@@ -288,15 +297,15 @@ function csv(){
   const name=ds.length===1?ds[0]:ds[0]+'_a_'+ds[ds.length-1];
   a.download='checagem_c6_'+name+'.csv';a.click();
 }
-['f_dia','f_sup','f_op','f_tab','f_res'].forEach(id=>$(id).addEventListener('change',()=>{kpiMov=false;render()}));
+['f_sup','f_op','f_tab','f_res'].forEach(id=>$(id).addEventListener('change',()=>{kpiMov=false;render()}));
 $('f_q').addEventListener('input',render);
 $('b_ext').onclick=()=>{const w=$('wrap');w.classList.toggle('x');$('b_ext').textContent=w.classList.contains('x')?'Mostrar colunas do relatório':'Esconder colunas do relatório'};
 $('b_csv').onclick=csv;
 $('b_days').onclick=e=>{e.stopPropagation();$('daysel').classList.toggle('open')};
 $('daymenu').onclick=e=>e.stopPropagation();
 document.addEventListener('click',()=>$('daysel').classList.remove('open'));
-$('d_all').onchange=()=>{document.querySelectorAll('#dlist input').forEach(c=>c.checked=$('d_all').checked)};
-$('dlist').addEventListener('change',syncAll);
+$('d_all').onchange=()=>{const boxes=[...document.querySelectorAll('#dlist input')];boxes.forEach(b=>b.checked=$('d_all').checked||b.value===DIAS[0]);dayChanged()};
+$('dlist').addEventListener('change',()=>dayChanged());
 document.querySelectorAll('.kpi').forEach(k=>k.onclick=()=>{if(k.dataset.r==='MOV'){kpiMov=!kpiMov;$('f_res').value='';}else{kpiMov=false;$('f_res').value=k.dataset.r;}render()});
 $('tb').tHead.addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;sortD=sortK===k?-sortD:1;sortK=k;render()});
 $('tb').tBodies[0].addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr)return;const r=rows[+tr.dataset.i];
