@@ -161,7 +161,7 @@ const COLS=[
  ['DATA_HORA','Data/Hora'],['OPERADOR','Operador','cut'],['MAILING','Mailing','cut'],['CNPJ','CNPJ'],['CLIENTE','Cliente','cut2'],
  ['TABULACAO','Tabulação','cut2'],['TIPO_CHAVEPIX','Tipo chave Pix'],['RESULTADO','Resultado'],['DATA_INICIO_ABERTURA','Data início abertura'],
  ['VALOR_MOVIMENTADO','Valor movimentado (R$)','num'],['FAIXA','Valor x R$ 1.000'],['MOV_ENC','Movimentação encontrada'],['PRODUTO','Produto principal'],
- ['TELEFONE','Telefone','ext'],['TELEFONE_APP','Telefone app','ext'],['FL_ATIVA','FL_ATIVA','ext'],['LIMITE_CONTA','Limite conta','ext num'],
+ ['TELEFONE','Telefone','ext'],['TELEFONE_APP','Telefone app','ext'],['TEL_ATENDIMENTO','Telefone atendimento','ext'],['FL_ATIVA','FL_ATIVA','ext'],['LIMITE_CONTA','Limite conta','ext num'],
  ['DT_CADASTRO_CHAVEPIX','Dt cadastro chave Pix','ext'],['PIX_FORTE','Chave Pix forte','ext'],['VL_CASH_IN','Cash-in (R$)','ext num'],
  ['FL_CASH_IN_MAIOR_1000','Cash-in > 1000','ext'],['FL_ELEGIBILIDADE_BOLETO','Elegível boleto','ext'],['DATA_LIBERACAO_BOLETO','Dt liberação boleto','ext'],
  ['VL_BOLETO','Boleto (R$)','ext num'],['QTD_EMISSAO_BOLETO','Qtd boletos','ext num'],['ELEGIBILIDADE_C6PAY','Elegível C6 Pay','ext'],
@@ -225,7 +225,7 @@ function apply(){
 function filtered(){
   const sel=new Set(curDays()),op=$('f_op').value,rs=$('f_res').value,q=$('f_q').value.trim().toUpperCase(),ts=tabSet();
   return rows.filter(r=>sel.has(r.DIA)&&(!op||r.OPERADOR===op)&&(!ts||ts.has(r.TABULACAO))&&(!rs||r.RESULTADO===rs)&&(!kpiMov||r.VALOR_MOVIMENTADO>0)
-    &&(!q||[r.CLIENTE,r.CNPJ,r.TELEFONE,r.TELEFONE_APP,r.OPERADOR,r.MAILING].join(' ').toUpperCase().includes(q)));
+    &&(!q||[r.CLIENTE,r.CNPJ,r.TELEFONE,r.TELEFONE_APP,r.TEL_ATENDIMENTO,r.OPERADOR,r.MAILING].join(' ').toUpperCase().includes(q)));
 }
 function render(){
   const selD=new Set(curDays());const dayRows=rows.filter(r=>selD.has(r.DIA));
