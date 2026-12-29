@@ -56,7 +56,7 @@
   input[type=search]{min-width:220px}
   button{font:inherit;font-weight:600;padding:8px 14px;border-radius:999px;border:1px solid var(--y);background:var(--y);color:#111;cursor:pointer}
   button.sec{background:transparent;color:var(--y)}
-  .wrap{background:var(--card);border:1px solid var(--ln);border-radius:14px;overflow:auto;max-height:calc(100vh - 380px)}
+  .wrap{background:var(--card);border:1px solid var(--ln);border-radius:14px;overflow:auto;min-height:560px;max-height:calc(100vh - 260px)}
   table{border-collapse:separate;border-spacing:0;width:100%;white-space:nowrap}
   th{position:sticky;top:0;background:var(--y);color:#111;text-align:left;font-weight:700;padding:9px 10px;font-size:12px;cursor:pointer;z-index:1}
   th.num,td.num{text-align:right}
@@ -158,7 +158,7 @@
 
 <script>
 const COLS=[
- ['DATA_HORA','Data/Hora'],['OPERADOR','Operador','cut'],['SUPERVISOR','Supervisor','cut'],['MAILING','Mailing','cut'],['CNPJ','CNPJ'],['CLIENTE','Cliente','cut2'],
+ ['DATA_HORA','Data/Hora'],['OPERADOR','Operador','cut'],['MAILING','Mailing','cut'],['CNPJ','CNPJ'],['CLIENTE','Cliente','cut2'],
  ['TABULACAO','Tabulação','cut2'],['TIPO_CHAVEPIX','Tipo chave Pix'],['RESULTADO','Resultado'],['DATA_INICIO_ABERTURA','Data início abertura'],
  ['VALOR_MOVIMENTADO','Valor movimentado (R$)','num'],['FAIXA','Valor x R$ 1.000'],['MOV_ENC','Movimentação encontrada'],['PRODUTO','Produto principal'],
  ['TELEFONE','Telefone','ext'],['TELEFONE_APP','Telefone app','ext'],['FL_ATIVA','FL_ATIVA','ext'],['LIMITE_CONTA','Limite conta','ext num'],
